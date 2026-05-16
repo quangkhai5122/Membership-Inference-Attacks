@@ -1,0 +1,2 @@
+dataset,seed,train_ratio,sampling,model,defense,edge_homophily,adaptive_alpha_hat,relax_active_epochs,geir_train_js_mean,mean_test_acc,worst_case_attack_adv_mean,regime_sensitivity_attack_adv_mean,worst_case_exposure_attack_adv_mean,regime_sensitivity_exposure_attack_adv_mean,mean_posterior_js_clean_drop,mean_posterior_js_clean_self,mean_posterior_js_drop_self
+Cora,1000,0.5,random,gcn,no_defense,0.8099659085273743,,0.0,,0.2988675534725189,0.06642066420664208,0.033210332103321055,,,,,
