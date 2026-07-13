@@ -241,9 +241,15 @@ def evaluate_regime(
     model.eval()
     with torch.no_grad():
         logits = model(data.x.to(device), edge_eval.to(device))
+        losses = F.cross_entropy(logits, data.y.to(device), reduction="none")
     train_acc = accuracy(logits, data.y, train_mask)
     test_acc = accuracy(logits, data.y, test_mask)
     perf_gap = (train_acc - test_acc) / max(train_acc, 1e-12) * 100.0
+    train_mask_device = train_mask.to(device)
+    test_mask_device = test_mask.to(device)
+    member_loss_mean = float(losses[train_mask_device].mean().item())
+    nonmember_loss_mean = float(losses[test_mask_device].mean().item())
+    loss_gap = nonmember_loss_mean - member_loss_mean
     attack_x, membership, _ = collect_attack_features(model, data.x, data.y, edge_eval, train_mask, test_mask, device)
     attack_stats = repeated_attack(
         attack_x,
@@ -296,7 +302,16 @@ def evaluate_regime(
         )
         exposure_stats.update(_prefix_metrics(raw_exposure_stats, "exposure_"))
         exposure_stats.update(drift_metrics)
-    return {"train_acc": train_acc, "test_acc": test_acc, "perf_gap_pct": perf_gap, **attack_stats, **exposure_stats}
+    return {
+        "train_acc": train_acc,
+        "test_acc": test_acc,
+        "perf_gap_pct": perf_gap,
+        "member_loss_mean": member_loss_mean,
+        "nonmember_loss_mean": nonmember_loss_mean,
+        "loss_gap": loss_gap,
+        **attack_stats,
+        **exposure_stats,
+    }
 
 
 def save_model(model: torch.nn.Module, path: str, metadata: Dict[str, object]) -> None:
@@ -345,6 +360,9 @@ def result_fieldnames() -> list[str]:
         "train_acc",
         "test_acc",
         "perf_gap_pct",
+        "member_loss_mean",
+        "nonmember_loss_mean",
+        "loss_gap",
         "attack_auc_mean",
         "attack_auc_std",
         "attack_adv_mean",
