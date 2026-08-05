@@ -1,0 +1,125 @@
+seed: 20260713
+output_root: results/route1
+run_experiments: [E1, E4, E6, E7, E11, E10]
+
+synthetic:
+  num_nodes: 96
+  feature_dim: 8
+  avg_degree: 8
+  lambda: 0.4
+  snr: 1.0
+  sigma: 1.0
+  latent_heterogeneity: 0.0
+
+membership:
+  train_ratio: 0.5
+  bias_strength: 1.0
+  propensity_mc_draws: 16
+
+model:
+  ridge: 0.1
+  aggregation: mean
+  include_self: false
+
+statistics:
+  attack_repeats: 1
+  blocks: 6
+  bootstrap_replicates: 20
+
+analysis:
+  min_independent_graphs: 2
+  ks_permutations: 19
+  heldout_repeats: 2
+  e4_remainder_tolerance: 0.25
+  e6_min_valid_doses: 2
+  e6_min_var_psi_relative_span: 0.05
+  e6_min_complete_panel_fraction: 0.50
+  e6_mean_psi_signal_sesoi: 0.10
+  parity:
+    sesoi_absolute_effect: 1.0e-6
+    parity_margin: 0.10
+    bootstrap_replicates: 50
+
+experiments:
+  E1:
+    graph_replicas: 2
+    split_replicas: 1
+    lambdas: [-0.4, 0.0, 0.4]
+    degrees: [8]
+    num_nodes: [96]
+    membership_units: [node]
+    classifier_variants: [learned, positive_alignment_control]
+    decomposition_targets: 2
+    query_protocol: full_symmetric
+  E4:
+    design_version: 2
+    graph_replicas: 2
+    num_nodes: [96]
+    degrees: [8]
+    ridge_etas: [0.1]
+    membership_units: [node]
+    query_protocols: [full_symmetric]
+    aggregations: [mean]
+    max_targets: 2
+  E6:
+    intervention_version: 3
+    graph_replicas: 2
+    target_var_psi_ratios: [1.0, 1.25]
+    candidate_strength_magnitudes: [0.01, 0.02, 0.04]
+    candidate_restarts: 1
+    lambdas: [0.0, 0.4]
+    membership_unit: label
+    mean_tolerance: 0.02
+    proposals_per_edge: 5
+    matching:
+      mean_psi_standardized_tolerance: 0.5
+      triangle_relative_tolerance: 1.0
+      clustering_absolute_tolerance: 1.0
+      propagation_spectrum_rmse_tolerance: 1.0
+      dose_relative_tolerance: 1.0
+      spectral_moment_relative_tolerance: 1.0
+      spectral_rank: 3
+  E7:
+    graph_replicas: 2
+    split_replicas: 1
+    samplers: [uniform, profile_biased]
+    membership_unit: label
+  E10:
+    profile_adjustment_version: 2
+    source_experiments: [E7, E11]
+    primary_protocol_only: true
+    profile_sets:
+      oracle_structural: [Psi, H, V, log_degree]
+      public_proxy: [log_proxy_degree, proxy_feature_cosine, log_proxy_neighbor_feature_dispersion]
+      label_assisted_proxy: [log_proxy_degree, proxy_feature_cosine, log_proxy_neighbor_feature_dispersion, proxy_crossfit_prediction_agreement]
+    observations: [logistic_loss]
+    propensity_clip: 0.05
+    max_abs_smd: 0.5
+    min_ess_fraction: 0.05
+    min_match_rate: 0.05
+    matching_caliper: 5.0
+    max_weighted_ks: 1.0
+    max_normalized_wasserstein: 2.0
+    min_variance_ratio: 0.01
+    max_variance_ratio: 100.0
+    record_audit_graph_replicas: [0]
+    store_all_record_level: false
+  E11:
+    model_semantics_version: 1
+    graph_replicas: 2
+    split_replicas: 1
+    num_nodes: [96]
+    lambdas: [-0.4, 0.4]
+    degrees: [8]
+    membership_units: [label, node]
+    samplers: [uniform]
+    models: [linear_ce, gcn, graphsage, fagcn]
+    model_replicas: 1
+    utility_margin_above_chance: 0.0
+    training:
+      hidden_dim: 8
+      epochs: 3
+      learning_rate: 0.01
+      weight_decay: 0.0005
+      dropout: 0.0
+      device: cpu

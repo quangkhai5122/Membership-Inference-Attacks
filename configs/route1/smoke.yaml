@@ -1,0 +1,96 @@
+seed: 1729
+output_root: results/route1
+run_experiments: [E4, E1, E3, E2]
+
+synthetic:
+  num_nodes: 96
+  feature_dim: 8
+  avg_degree: 8
+  lambda: 0.4
+  snr: 1.0
+  sigma: 1.0
+  latent_heterogeneity: 0.0
+
+membership:
+  train_ratio: 0.5
+  bias_strength: 2.0
+  propensity_mc_draws: 64
+
+model:
+  ridge: 0.1
+  aggregation: mean
+  include_self: false
+
+statistics:
+  attack_repeats: 1
+  blocks: 8
+  bootstrap_replicates: 50
+
+experiments:
+  E1:
+    enabled: true
+    graph_replicas: 1
+    split_replicas: 1
+    abs_lambdas: [0.4]
+    degrees: [8]
+    membership_units: [node]
+    classifier_variants: [learned, fixed_mu]
+    decomposition_targets: 2
+    query_protocol: full_symmetric
+  E2:
+    enabled: true
+    graph_replicas: 1
+    split_replicas: 1
+    membership_units: [label]
+    samplers: [uniform, degree_biased, profile_biased, snowball]
+    query_protocols: [full_symmetric]
+  E3:
+    enabled: true
+    graph_replicas: 2
+    mask_replicas: 2
+    membership_units: [label]
+    query_protocol: full_symmetric
+  E4:
+    enabled: true
+    graph_replicas: 1
+    membership_units: [label, node]
+    query_protocols: [full_symmetric]
+    aggregations: [mean]
+    max_targets: 4
+  E5:
+    enabled: true
+    graph_replicas: 1
+    num_nodes: [96, 192]
+    degree_modes: [4, logn]
+  E6:
+    enabled: true
+    graph_replicas: 1
+    rewire_strengths: [-0.1, 0.0, 0.1]
+    lambdas: [0.0, 0.4]
+    membership_unit: label
+    mean_tolerance: 0.02
+    mean_psi_tolerance: 0.1
+    proposals_per_edge: 8
+  E7:
+    enabled: true
+    graph_replicas: 1
+    split_replicas: 1
+    samplers: [uniform, profile_biased]
+    membership_unit: label
+  E8:
+    enabled: true
+    source_experiment: E3
+    metric: attack_logistic_loss_auc
+    bootstrap_replicates: 50
+    coverage_graphs: 2
+    coverage_repeats: 4
+  E9:
+    enabled: false
+    data_root: data
+    max_feature_dim: 64
+    datasets: [cora, chameleon]
+    label_modes: [binary_top2, multiclass]
+    split_replicas: 1
+    samplers: [uniform, snowball]
+    membership_units: [label, node]
+    query_protocols: [full_symmetric]

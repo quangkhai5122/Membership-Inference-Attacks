@@ -1,0 +1,88 @@
+seed: 1729
+output_root: results/route1
+run_experiments: [E4, E1, E3, E2, E5, E6, E7, E8, E9]
+
+synthetic:
+  num_nodes: 600
+  feature_dim: 16
+  avg_degree: 16
+  lambda: 0.4
+  snr: 1.0
+  sigma: 1.0
+  latent_heterogeneity: 0.0
+
+membership:
+  train_ratio: 0.5
+  bias_strength: 1.5
+  propensity_mc_draws: 256
+
+model:
+  ridge: 0.1
+  aggregation: mean
+  include_self: false
+
+statistics:
+  attack_repeats: 3
+  blocks: 20
+  bootstrap_replicates: 500
+
+experiments:
+  E1:
+    graph_replicas: 5
+    split_replicas: 1
+    abs_lambdas: [0.1, 0.2, 0.4, 0.6, 0.8]
+    degrees: [16]
+    membership_units: [node]
+    classifier_variants: [learned, fixed_mu, positive_alignment_control]
+    decomposition_targets: 8
+    query_protocol: full_symmetric
+  E2:
+    graph_replicas: 3
+    split_replicas: 2
+    membership_units: [label, node]
+    samplers: [uniform, degree_biased, profile_biased, snowball]
+    query_protocols: [full_symmetric, induced_symmetric, role_asymmetric]
+  E3:
+    graph_replicas: 10
+    mask_replicas: 5
+    membership_units: [label, node]
+    query_protocol: full_symmetric
+  E4:
+    graph_replicas: 3
+    membership_units: [label, node]
+    query_protocols: [full_symmetric, role_asymmetric]
+    aggregations: [mean, sum]
+    max_targets: 12
+  E5:
+    graph_replicas: 5
+    num_nodes: [500, 1000, 2000]
+    degree_modes: [4, 8, logn, 3logn, sqrtn]
+  E6:
+    graph_replicas: 5
+    rewire_strengths: [-0.5, -0.25, 0.0, 0.25, 0.5]
+    lambdas: [0.0, 0.4]
+    membership_unit: label
+    mean_tolerance: 0.01
+    mean_psi_tolerance: 0.05
+    proposals_per_edge: 30
+  E7:
+    graph_replicas: 5
+    split_replicas: 2
+    samplers: [uniform, degree_biased, profile_biased, snowball]
+    membership_unit: label
+  E8:
+    source_experiment: E3
+    metric: attack_logistic_loss_auc
+    bootstrap_replicates: 1000
+    coverage_graphs: 5
+    coverage_repeats: 100
+  E9:
+    enabled: true
+    data_root: data
+    max_feature_dim: 128
+    datasets: [cora, chameleon]
+    label_modes: [binary_top2, multiclass]
+    split_replicas: 3
+    samplers: [uniform, degree_biased, profile_biased, snowball]
+    membership_units: [label, node]
+    query_protocols: [full_symmetric, role_asymmetric]

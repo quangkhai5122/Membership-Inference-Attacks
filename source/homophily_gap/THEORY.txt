@@ -1,0 +1,72 @@
+Membership-conditioned homophily gap theorem notes
+
+Main mechanism:
+
+    psi_gap^(r) -> margin_gap^(r) -> loss_gap^(r) -> MIA risk^(r)
+
+Synthetic setting:
+
+    y_i in {-1, +1}
+    x_i | y_i ~ N(y_i * mu, sigma^2 I)
+    rho = (p_in - p_out) / (p_in + p_out) = 2h - 1
+    psi(rho, d) = sqrt(d) * |rho|
+
+Lemma A: post-aggregation class separation
+
+    E[x_bar_i | y_i] = rho^(r) * y_i * mu
+    ||E[x_bar | y=+1] - E[x_bar | y=-1]||
+        = 2 * |rho^(r)| * ||mu||
+
+    With average degree d^(r), the effective graph signal is proportional to
+    sqrt(d^(r)) * |rho^(r)| * ||mu|| / sigma.
+
+Lemma B: expected margin
+
+    gamma^(r) = Theta(
+        sqrt(d^(r)) * |rho^(r)| * ||mu|| / sigma
+    )
+
+Lemma C: logistic loss monotonicity
+
+    ell(z) = log(1 + exp(-z))
+    E[ell^(r)] decreases as gamma^(r) increases.
+
+Proposition: membership-conditioned homophily gap induces loss gap
+
+    psi_m^(r) = psi(rho_m^(r), d_m^(r))
+    psi_n^(r) = psi(rho_n^(r), d_n^(r))
+
+    If psi_m^(r) > psi_n^(r), then
+
+        Delta_ell^(r)
+            = E[ell_n^(r)] - E[ell_m^(r)]
+            >= C2 * (psi_m^(r) - psi_n^(r))
+
+Theorem: homophily gap controls threshold-MIA success
+
+    Under equal-variance Gaussian loss distributions,
+
+        Adv^(r) = 2 * Phi(Delta_ell^(r) / (2 * sigma_ell)) - 1
+
+    so a larger positive psi gap implies a larger loss gap and larger
+    threshold-attack advantage.
+
+Corollaries to test empirically:
+
+    1. No-gap: psi_m = psi_n removes this specific leakage mechanism.
+    2. Exposure: regimes that increase psi_gap increase MIA risk.
+    3. Snowball: sampling can induce member/non-member homophily mismatch.
+    4. Not-global-homophily: equal global h does not imply equal MIA risk.
+
+Deliberate scope limits for the first paper:
+
+    - binary balanced CSBM
+    - Gaussian features
+    - linearized one-layer GCN
+    - loss-threshold MIA
+    - scalar effective homophily gap
+
+The code in this folder measures finite-sample proxies for these quantities.
+It does not replace the formal proof; it is the synthetic validation harness
+for the theorem chain above.
+

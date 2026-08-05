@@ -1,0 +1,149 @@
+seed: 20260713
+output_root: results/route1
+run_experiments: [E1, E3, E4, E6, E7, E11, E10, E8]
+
+synthetic:
+  num_nodes: 2000
+  feature_dim: 32
+  avg_degree: 16
+  lambda: 0.4
+  snr: 1.0
+  sigma: 1.0
+  latent_heterogeneity: 0.0
+
+membership:
+  train_ratio: 0.5
+  bias_strength: 1.5
+  propensity_mc_draws: 512
+
+model:
+  ridge: 0.1
+  aggregation: mean
+  include_self: false
+
+statistics:
+  attack_repeats: 5
+  blocks: 40
+  bootstrap_replicates: 2000
+
+analysis:
+  min_independent_graphs: 20
+  ks_permutations: 999
+  heldout_repeats: 100
+  e4_remainder_tolerance: 0.25
+  e6_min_valid_doses: 5
+  e6_min_var_psi_relative_span: 0.25
+  e6_min_complete_panel_fraction: 0.80
+  e6_mean_psi_signal_sesoi: 0.10
+  parity:
+    sesoi_absolute_effect: 1.0e-4
+    parity_margin: 0.10
+    bootstrap_replicates: 5000
+
+experiments:
+  E1:
+    graph_replicas: 30
+    split_replicas: 1
+    lambdas: [-0.8, -0.6, -0.4, -0.2, -0.1, 0.0, 0.1, 0.2, 0.4, 0.6, 0.8]
+    degrees: [4, 8, 16, 32, 64]
+    num_nodes: [1000, 2000]
+    membership_units: [node]
+    classifier_variants: [learned, fixed_mu, positive_alignment_control]
+    decomposition_targets: 12
+    query_protocol: full_symmetric
+  E3:
+    graph_replicas: 30
+    mask_replicas: 5
+    membership_units: [label, node]
+    query_protocol: full_symmetric
+  E4:
+    design_version: 2
+    graph_replicas: 30
+    num_nodes: [500, 1000, 2000]
+    degrees: [8, 16, 32]
+    ridge_etas: [0.01, 0.1, 1.0]
+    membership_units: [node]
+    query_protocols: [full_symmetric]
+    aggregations: [mean]
+    max_targets: 20
+  E6:
+    intervention_version: 3
+    graph_replicas: 30
+    target_var_psi_ratios: [0.75, 0.875, 1.0, 1.125, 1.25]
+    candidate_strength_magnitudes: [0.0025, 0.005, 0.0075, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04]
+    candidate_restarts: 3
+    lambdas: [-0.4, 0.0, 0.4]
+    membership_unit: label
+    mean_tolerance: 0.005
+    proposals_per_edge: 50
+    matching:
+      mean_psi_standardized_tolerance: 0.05
+      triangle_relative_tolerance: 0.05
+      clustering_absolute_tolerance: 0.002
+      propagation_spectrum_rmse_tolerance: 0.03
+      dose_relative_tolerance: 0.08
+      spectral_moment_relative_tolerance: 0.03
+      spectral_rank: 8
+  E7:
+    graph_replicas: 30
+    split_replicas: 2
+    samplers: [uniform, degree_biased, profile_biased, snowball]
+    membership_unit: label
+  E8:
+    source_experiment: E3
+    metric: attack_logistic_loss_auc
+    bootstrap_replicates: 5000
+    coverage_graphs: 20
+    coverage_repeats: 1000
+  E10:
+    enabled: true
+    profile_adjustment_version: 2
+    expected_conditions: 420
+    source_experiments: [E7, E11]
+    source_filters:
+      E7:
+        sampler: [profile_biased, snowball]
+        split_replica: [0]
+      E11:
+        sampler: [uniform]
+        model_family: [gcn, fagcn]
+        membership_unit: [label]
+        lambda: [-0.4, 0.4]
+        avg_degree_target: [8]
+    primary_protocol_only: true
+    profile_sets:
+      oracle_structural: [Psi, H, V, log_degree]
+      public_proxy: [log_proxy_degree, proxy_feature_cosine, log_proxy_neighbor_feature_dispersion]
+      label_assisted_proxy: [log_proxy_degree, proxy_feature_cosine, log_proxy_neighbor_feature_dispersion, proxy_crossfit_prediction_agreement]
+    observations: [logistic_loss]
+    propensity_clip: 0.05
+    max_abs_smd: 0.10
+    min_ess_fraction: 0.20
+    min_match_rate: 0.50
+    matching_caliper: 1.50
+    max_weighted_ks: 0.10
+    max_normalized_wasserstein: 0.10
+    min_variance_ratio: 0.80
+    max_variance_ratio: 1.25
+    record_audit_graph_replicas: [0]
+    store_all_record_level: false
+  E11:
+    enabled: true
+    model_semantics_version: 1
+    graph_replicas: 20
+    split_replicas: 1
+    num_nodes: [2000]
+    lambdas: [-0.4, 0.0, 0.4]
+    degrees: [8, 32]
+    membership_units: [label, node]
+    samplers: [uniform]
+    models: [linear_ce, gcn, graphsage, fagcn]
+    model_replicas: 1
+    utility_margin_above_chance: 0.05
+    training:
+      hidden_dim: 64
+      epochs: 200
+      learning_rate: 0.01
+      weight_decay: 0.0005
+      dropout: 0.5
+      device: cuda

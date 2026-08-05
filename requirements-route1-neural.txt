@@ -1,0 +1,6 @@
+-r requirements-route1.txt
+
+# Optional E11 architecture-transfer dependencies. Install a torch build that
+# matches the local CUDA runtime before installing torch-geometric.
+torch>=2.1,<3
+torch-geometric>=2.5,<3
